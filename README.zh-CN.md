@@ -27,6 +27,12 @@ macOS 菜单栏，不用切回 Harness 窗口就能看到「待批准的权限�
 - **Client 半**（`client.js`，运行在 Web GUI）：订阅框架自带的 `uiSession.sessionStatus`（running /
   pendingInteraction / completionUnread），窗口不在前台时发浏览器通知。
 
+## 环境要求
+
+- macOS + [SwiftBar](https://swiftbar.github.io/SwiftBar/)（`brew install --cask swiftbar`）
+- DeepSeek Harness 0.4.0 或更新（已在 0.4.0-rc.2 上验证；0.4 系列把 timer 服务改名为 `std:timer`，
+  并把会话状态拆成独立的 `uiSession:sessionStatus` 服务）
+
 ## 安装
 
 1. 克隆仓库，或把目录复制到工作区；

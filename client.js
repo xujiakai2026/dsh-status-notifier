@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
 
     return {
       name: 'status-notifier',
-      inject: ['locale', 'sessions', 'uiSession'],
+      inject: ['locale', 'sessions', 'uiSession', 'uiSession:sessionStatus'],
       apply(ctx) {
         const statusSource = ctx.uiSession.sessionStatus;
         const sessionsStore = ctx.sessions.list;

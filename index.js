@@ -26,7 +26,7 @@ import { homedir } from 'node:os';
 import { mkdirSync, readFileSync, renameSync, writeFileSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const inject = ['subprocess', 'timer'];
+export const inject = ['subprocess', 'std:timer'];
 
 const MIN_RUN_MS = 8000;
 const COMPLETION_TTL_MS = 30 * 60 * 1000;
@@ -84,6 +84,7 @@ export function apply(ctx) {
   const runningAt = new Map(); // sessionId -> startedAt
   const completions = []; // { sessionId, at }
   const titles = new Map(); // sessionId -> title
+  const childSessions = new Set(); // sessions whose summary names a parent
 
   // ----- SwiftBar target directory -----
   let pluginDir = null;
@@ -219,6 +220,9 @@ export function apply(ctx) {
   // ----- event listeners -----
   ctx.on('api-session/added', function (summary) {
     if (!summary || typeof summary.sessionId !== 'string') return;
+    if (typeof summary.parentSessionId === 'string' && summary.parentSessionId.length > 0) {
+      childSessions.add(summary.sessionId);
+    }
     if (typeof summary.title === 'string' && summary.title.length > 0) {
       titles.set(summary.sessionId, summary.title);
       render();
@@ -226,6 +230,14 @@ export function apply(ctx) {
   });
 
   ctx.on('session/event', function (session, event) {
+    if (event.type === 'session/title') {
+      const data = event.data || {};
+      if (typeof data.title === 'string' && data.title.length > 0 && titles.get(session.id) !== data.title) {
+        titles.set(session.id, data.title);
+        render();
+      }
+      return;
+    }
     if (event.type === 'approval/asked') {
       const data = event.data || {};
       const toolName = typeof data.toolName === 'string' && data.toolName.length > 0 ? data.toolName : 'tool';
@@ -255,9 +267,9 @@ export function apply(ctx) {
     }
     const ran = Date.now() - start;
     if (ran >= MIN_RUN_MS) {
-      const agents = ctx.get('agents');
-      const isRoot = !(agents && typeof agents.roots === 'function')
-        || agents.roots().some((root) => root.id === agent.id);
+      // 0.4.0 removed agents.roots(); child sessions are identified by the
+      // parentSessionId of their api-session summary instead.
+      const isRoot = !childSessions.has(agent.id);
       if (isRoot) {
         completions.push({ sessionId: agent.id, at: Date.now() });
         if (!hasLiveClient()) notify('DeepSeek Harness · 任务完成', '会话已空闲，可以回来查看结果了');

@@ -37,7 +37,8 @@ Two halves, one bundle:
 ## Requirements
 
 - macOS with [SwiftBar](https://swiftbar.github.io/SwiftBar/) (`brew install --cask swiftbar`)
-- DeepSeek Harness with plugin bundle support
+- DeepSeek Harness 0.4.0 or newer (tested with 0.4.0-rc.2; the 0.4 series renamed the
+  timer service to `std:timer` and made the session-status a separate `uiSession:sessionStatus` service)
 
 ## Installation
 
